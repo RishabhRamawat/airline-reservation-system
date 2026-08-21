@@ -1,31 +1,37 @@
 package com.airline.reservation.security;
 
 import com.airline.reservation.constant.SecurityConstants;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.lang.NonNull;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Collections;
+import java.util.List;
 
 /**
- * Intercepts every request to authenticate valid JWT tokens
- * and populate the Spring Security context.
+ * Stateless filter that intercepts incoming requests to authenticate valid JWT tokens
+ * issued by the Authentication Microservice and populate the Spring SecurityContext.
+ * Operates purely in memory with zero database queries.
  */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
-    private final CustomUserDetailsService userDetailsService;
 
     @Override
     protected void doFilterInternal(
@@ -36,19 +42,32 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String token = extractToken(request);
 
         if (token != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            String username = jwtService.extractUsername(token);
+            try {
+                if (jwtService.isTokenValid(token)) {
+                    Claims claims = jwtService.extractAllClaims(token);
+                    String email = claims.getSubject();
+                    String authUserId = claims.get(SecurityConstants.CLAIM_USER_ID, String.class);
+                    String role = claims.get(SecurityConstants.CLAIM_ROLE, String.class);
 
-            UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+                    if (email != null && authUserId != null) {
+                        List<SimpleGrantedAuthority> authorities = role != null
+                                ? Collections.singletonList(new SimpleGrantedAuthority(SecurityConstants.ROLE_PREFIX + role))
+                                : Collections.emptyList();
 
-            if (jwtService.isTokenValid(token, userDetails.getUsername())) {
-                UsernamePasswordAuthenticationToken authToken =
-                        new UsernamePasswordAuthenticationToken(
-                                userDetails, null, userDetails.getAuthorities());
+                        JwtUserPrincipal principal = new JwtUserPrincipal(authUserId, email, role, authorities);
 
-                authToken.setDetails(
-                        new WebAuthenticationDetailsSource().buildDetails(request));
+                        UsernamePasswordAuthenticationToken authToken =
+                                new UsernamePasswordAuthenticationToken(
+                                        principal, null, principal.getAuthorities());
 
-                SecurityContextHolder.getContext().setAuthentication(authToken);
+                        authToken.setDetails(
+                                new WebAuthenticationDetailsSource().buildDetails(request));
+
+                        SecurityContextHolder.getContext().setAuthentication(authToken);
+                    }
+                }
+            } catch (JwtException | IllegalArgumentException e) {
+                log.debug("Invalid or expired JWT token: {}", e.getMessage());
             }
         }
 

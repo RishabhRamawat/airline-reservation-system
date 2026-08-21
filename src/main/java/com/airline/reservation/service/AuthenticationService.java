@@ -5,11 +5,12 @@ import com.airline.reservation.dto.auth.LoginRequestDto;
 import com.airline.reservation.dto.auth.MessageResponseDto;
 import com.airline.reservation.dto.auth.RegisterRequestDto;
 import com.airline.reservation.dto.auth.ResendOtpRequestDto;
+import com.airline.reservation.dto.auth.SetPasswordRequestDto;
 import com.airline.reservation.dto.auth.VerifyOtpRequestDto;
 
 /**
  * Service contract for user authentication operations.
- * Handles registration, email verification, and login.
+ * Delegates credential management to the Authentication Microservice and handles profile synchronization.
  */
 public interface AuthenticationService {
 
@@ -38,10 +39,18 @@ public interface AuthenticationService {
     MessageResponseDto resendOtp(ResendOtpRequestDto request);
 
     /**
-     * Authenticates user credentials and generates a JWT token.
+     * Sets an identity password after email OTP verification.
+     *
+     * @param request set password details
+     * @return confirmation message
+     */
+    MessageResponseDto setPassword(SetPasswordRequestDto request);
+
+    /**
+     * Authenticates user credentials, generates a JWT token, and synchronizes the local User profile.
      *
      * @param request login credentials
-     * @return authentication response containing JWT and user details
+     * @return authentication response containing JWT and identity details
      */
     AuthResponseDto login(LoginRequestDto request);
 }

@@ -10,13 +10,13 @@ public record AuthResponseDto(
         // JWT access token (without "Bearer " prefix)
         String token,
 
-        // Token type identifier, always "Bearer"
+        // Token type identifier, typically "Bearer"
         String tokenType,
 
-        Long userId,
-        String firstName,
-        String lastName,
+        // Authentication Service identity UUID
+        String userId,
+
         String email,
-        boolean emailVerified,
+
         Role role
 ) {}

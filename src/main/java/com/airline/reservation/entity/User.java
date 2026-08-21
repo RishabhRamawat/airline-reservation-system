@@ -40,9 +40,8 @@ public class User {
     @Column(nullable = false, unique = true, length = 100)
     private String email;
 
-    // Stores BCrypt encrypted password only.
-    @Column(nullable = false, length = 255)
-    private String password;
+    @Column(name = "auth_user_id", nullable = false, unique = true, length = 36)
+    private String authUserId;
 
     @Column(name = "phone_number", nullable = false, length = 20)
     private String phoneNumber;
@@ -50,9 +49,6 @@ public class User {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role;
-
-    @Column(name = "email_verified", nullable = false)
-    private boolean emailVerified = false;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
