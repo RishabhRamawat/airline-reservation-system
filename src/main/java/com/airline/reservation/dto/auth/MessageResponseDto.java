@@ -1,7 +1,7 @@
 package com.airline.reservation.dto.auth;
 
 /**
- * Generic response DTO for authentication operations that return a message only.
+ * Generic response DTO for authentication operations returning an operation message.
  */
 public record MessageResponseDto(
 

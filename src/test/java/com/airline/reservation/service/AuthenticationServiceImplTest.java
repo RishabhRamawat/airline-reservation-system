@@ -17,9 +17,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.UUID;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -33,70 +32,78 @@ class AuthenticationServiceImplTest {
     private AuthenticationServiceImpl authenticationService;
 
     @Test
-    @DisplayName("Should delegate register call to AuthServiceClient")
+    @DisplayName("Should delegate register to AuthServiceClient")
     void shouldDelegateRegister() {
-        RegisterRequestDto request = new RegisterRequestDto("new@airline.com");
-        MessageResponseDto expected = new MessageResponseDto("OTP sent");
+        RegisterRequestDto request = new RegisterRequestDto("passenger@airline.com");
+        MessageResponseDto expected = new MessageResponseDto("Registration successful. Please verify your email.");
+
         when(authServiceClient.register(request)).thenReturn(expected);
 
-        MessageResponseDto result = authenticationService.register(request);
+        MessageResponseDto actual = authenticationService.register(request);
 
-        assertEquals(expected, result);
+        assertNotNull(actual);
+        assertEquals(expected.message(), actual.message());
         verify(authServiceClient).register(request);
     }
 
     @Test
-    @DisplayName("Should delegate verifyOtp call to AuthServiceClient")
+    @DisplayName("Should delegate verifyOtp to AuthServiceClient")
     void shouldDelegateVerifyOtp() {
-        VerifyOtpRequestDto request = new VerifyOtpRequestDto("test@airline.com", "123456");
-        MessageResponseDto expected = new MessageResponseDto("Verified");
+        VerifyOtpRequestDto request = new VerifyOtpRequestDto("passenger@airline.com", "123456");
+        MessageResponseDto expected = new MessageResponseDto("Email verified successfully.");
+
         when(authServiceClient.verifyOtp(request)).thenReturn(expected);
 
-        MessageResponseDto result = authenticationService.verifyOtp(request);
+        MessageResponseDto actual = authenticationService.verifyOtp(request);
 
-        assertEquals(expected, result);
+        assertNotNull(actual);
+        assertEquals(expected.message(), actual.message());
         verify(authServiceClient).verifyOtp(request);
     }
 
     @Test
-    @DisplayName("Should delegate resendOtp call to AuthServiceClient")
+    @DisplayName("Should delegate resendOtp to AuthServiceClient")
     void shouldDelegateResendOtp() {
-        ResendOtpRequestDto request = new ResendOtpRequestDto("test@airline.com");
-        MessageResponseDto expected = new MessageResponseDto("Resent");
+        ResendOtpRequestDto request = new ResendOtpRequestDto("passenger@airline.com");
+        MessageResponseDto expected = new MessageResponseDto("A new OTP has been sent.");
+
         when(authServiceClient.resendOtp(request)).thenReturn(expected);
 
-        MessageResponseDto result = authenticationService.resendOtp(request);
+        MessageResponseDto actual = authenticationService.resendOtp(request);
 
-        assertEquals(expected, result);
+        assertNotNull(actual);
+        assertEquals(expected.message(), actual.message());
         verify(authServiceClient).resendOtp(request);
     }
 
     @Test
-    @DisplayName("Should delegate setPassword call to AuthServiceClient")
+    @DisplayName("Should delegate setPassword to AuthServiceClient")
     void shouldDelegateSetPassword() {
-        SetPasswordRequestDto request = new SetPasswordRequestDto("test@airline.com", "pass123", "pass123");
-        MessageResponseDto expected = new MessageResponseDto("Password set");
+        SetPasswordRequestDto request = new SetPasswordRequestDto("passenger@airline.com", "Pass123!", "Pass123!");
+        MessageResponseDto expected = new MessageResponseDto("Password set successfully.");
+
         when(authServiceClient.setPassword(request)).thenReturn(expected);
 
-        MessageResponseDto result = authenticationService.setPassword(request);
+        MessageResponseDto actual = authenticationService.setPassword(request);
 
-        assertEquals(expected, result);
+        assertNotNull(actual);
+        assertEquals(expected.message(), actual.message());
         verify(authServiceClient).setPassword(request);
     }
 
     @Test
-    @DisplayName("Should delegate login call directly to AuthServiceClient without modifying database")
-    void shouldDelegateLoginDirectly() {
-        String authUserId = UUID.randomUUID().toString();
-        String email = "pilot@airline.com";
-        LoginRequestDto request = new LoginRequestDto(email, "password123");
-        AuthResponseDto authResponse = new AuthResponseDto("jwt.token", "Bearer", authUserId, email, Role.USER);
+    @DisplayName("Should delegate login to AuthServiceClient")
+    void shouldDelegateLogin() {
+        LoginRequestDto request = new LoginRequestDto("passenger@airline.com", "Pass123!");
+        AuthResponseDto expected = new AuthResponseDto("token", "Bearer", "uuid", "passenger@airline.com", Role.USER);
 
-        when(authServiceClient.login(request)).thenReturn(authResponse);
+        when(authServiceClient.login(request)).thenReturn(expected);
 
-        AuthResponseDto result = authenticationService.login(request);
+        AuthResponseDto actual = authenticationService.login(request);
 
-        assertEquals(authResponse, result);
+        assertNotNull(actual);
+        assertEquals("token", actual.token());
+        assertEquals("uuid", actual.userId());
         verify(authServiceClient).login(request);
     }
 }

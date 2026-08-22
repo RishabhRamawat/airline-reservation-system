@@ -1,6 +1,6 @@
 package com.airline.reservation.exception;
 
-import com.airline.reservation.dto.auth.MessageResponseDto;
+import com.airline.reservation.dto.common.ApiResponseDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,34 +20,34 @@ import java.util.Objects;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(AuthServiceException.class)
-    public ResponseEntity<MessageResponseDto> handleAuthServiceException(AuthServiceException ex) {
+    public ResponseEntity<ApiResponseDto> handleAuthServiceException(AuthServiceException ex) {
         log.warn("Authentication Service error: status={}, message={}", ex.getStatusCode(), ex.getMessage());
         return ResponseEntity.status(ex.getStatusCode())
-                .body(new MessageResponseDto(ex.getMessage()));
+                .body(new ApiResponseDto(ex.getMessage()));
     }
 
     @ExceptionHandler(NoSuchElementException.class)
-    public ResponseEntity<MessageResponseDto> handleNotFoundException(NoSuchElementException ex) {
+    public ResponseEntity<ApiResponseDto> handleNotFoundException(NoSuchElementException ex) {
         log.warn("Resource not found: {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(new MessageResponseDto(ex.getMessage()));
+                .body(new ApiResponseDto(ex.getMessage()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<MessageResponseDto> handleValidationException(MethodArgumentNotValidException ex) {
+    public ResponseEntity<ApiResponseDto> handleValidationException(MethodArgumentNotValidException ex) {
         String errorMessage = ex.getBindingResult().getFieldErrors().stream()
                 .map(FieldError::getDefaultMessage)
                 .filter(Objects::nonNull)
                 .findFirst()
                 .orElse("Validation failed.");
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(new MessageResponseDto(errorMessage));
+                .body(new ApiResponseDto(errorMessage));
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<MessageResponseDto> handleGenericException(Exception ex) {
+    public ResponseEntity<ApiResponseDto> handleGenericException(Exception ex) {
         log.error("Unhandled exception: ", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(new MessageResponseDto("An unexpected error occurred. Please try again later."));
+                .body(new ApiResponseDto("An unexpected error occurred. Please try again later."));
     }
 }

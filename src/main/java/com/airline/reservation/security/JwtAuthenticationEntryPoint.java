@@ -1,6 +1,6 @@
 package com.airline.reservation.security;
 
-import com.airline.reservation.dto.auth.MessageResponseDto;
+import com.airline.reservation.dto.common.ApiResponseDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -29,7 +29,7 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
         response.setStatus(HttpStatus.UNAUTHORIZED.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
 
-        MessageResponseDto responseDto = new MessageResponseDto("Full authentication is required to access this resource");
+        ApiResponseDto responseDto = new ApiResponseDto("Full authentication is required to access this resource");
         response.getWriter().write(objectMapper.writeValueAsString(responseDto));
     }
 }

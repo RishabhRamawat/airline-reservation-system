@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * Implementation of AuthenticationService delegating credential, OTP, and login operations
- * strictly to the external Authentication Microservice.
+ * strictly to the external Authentication Microservice via AuthServiceClient.
  */
 @Slf4j
 @Service

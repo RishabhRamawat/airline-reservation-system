@@ -15,7 +15,7 @@ class JwtAuthenticationEntryPointTest {
     private final JwtAuthenticationEntryPoint entryPoint = new JwtAuthenticationEntryPoint();
 
     @Test
-    @DisplayName("Should return 401 Unauthorized with safe MessageResponseDto JSON without exposing internal exception message")
+    @DisplayName("Should return 401 Unauthorized with safe ApiResponseDto JSON without exposing internal exception message")
     void shouldReturnSafeUnauthorizedResponse() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest();
         MockHttpServletResponse response = new MockHttpServletResponse();

@@ -16,9 +16,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.UUID;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -29,70 +28,84 @@ class AuthenticationControllerTest {
     private AuthenticationService authenticationService;
 
     @InjectMocks
-    private AuthenticationController controller;
+    private AuthenticationController authenticationController;
 
     @Test
-    @DisplayName("Should delegate register to AuthenticationService")
-    void shouldDelegateRegister() {
-        RegisterRequestDto request = new RegisterRequestDto("user@airline.com");
-        MessageResponseDto expected = new MessageResponseDto("OTP sent");
+    @DisplayName("POST /auth/register - Should delegate and return MessageResponseDto")
+    void registerShouldDelegate() {
+        RegisterRequestDto request = new RegisterRequestDto("passenger@airline.com");
+        MessageResponseDto expected = new MessageResponseDto("Registration successful. Please verify your email.");
+
         when(authenticationService.register(request)).thenReturn(expected);
 
-        MessageResponseDto response = controller.register(request);
+        MessageResponseDto actual = authenticationController.register(request);
 
-        assertEquals(expected, response);
+        assertNotNull(actual);
+        assertEquals(expected.message(), actual.message());
         verify(authenticationService).register(request);
     }
 
     @Test
-    @DisplayName("Should delegate verifyOtp to AuthenticationService")
-    void shouldDelegateVerifyOtp() {
-        VerifyOtpRequestDto request = new VerifyOtpRequestDto("user@airline.com", "123456");
-        MessageResponseDto expected = new MessageResponseDto("Verified");
+    @DisplayName("POST /auth/verify-otp - Should delegate and return MessageResponseDto")
+    void verifyOtpShouldDelegate() {
+        VerifyOtpRequestDto request = new VerifyOtpRequestDto("passenger@airline.com", "123456");
+        MessageResponseDto expected = new MessageResponseDto("Email verified successfully.");
+
         when(authenticationService.verifyOtp(request)).thenReturn(expected);
 
-        MessageResponseDto response = controller.verifyOtp(request);
+        MessageResponseDto actual = authenticationController.verifyOtp(request);
 
-        assertEquals(expected, response);
+        assertNotNull(actual);
+        assertEquals(expected.message(), actual.message());
         verify(authenticationService).verifyOtp(request);
     }
 
     @Test
-    @DisplayName("Should delegate resendOtp to AuthenticationService")
-    void shouldDelegateResendOtp() {
-        ResendOtpRequestDto request = new ResendOtpRequestDto("user@airline.com");
-        MessageResponseDto expected = new MessageResponseDto("Resent");
+    @DisplayName("POST /auth/resend-otp - Should delegate and return MessageResponseDto")
+    void resendOtpShouldDelegate() {
+        ResendOtpRequestDto request = new ResendOtpRequestDto("passenger@airline.com");
+        MessageResponseDto expected = new MessageResponseDto("A new OTP has been sent.");
+
         when(authenticationService.resendOtp(request)).thenReturn(expected);
 
-        MessageResponseDto response = controller.resendOtp(request);
+        MessageResponseDto actual = authenticationController.resendOtp(request);
 
-        assertEquals(expected, response);
+        assertNotNull(actual);
+        assertEquals(expected.message(), actual.message());
         verify(authenticationService).resendOtp(request);
     }
 
     @Test
-    @DisplayName("Should delegate setPassword to AuthenticationService")
-    void shouldDelegateSetPassword() {
-        SetPasswordRequestDto request = new SetPasswordRequestDto("user@airline.com", "pass", "pass");
-        MessageResponseDto expected = new MessageResponseDto("Password set");
+    @DisplayName("POST /auth/set-password - Should delegate and return MessageResponseDto")
+    void setPasswordShouldDelegate() {
+        SetPasswordRequestDto request = new SetPasswordRequestDto("passenger@airline.com", "SecurePass123!", "SecurePass123!");
+        MessageResponseDto expected = new MessageResponseDto("Password set successfully.");
+
         when(authenticationService.setPassword(request)).thenReturn(expected);
 
-        MessageResponseDto response = controller.setPassword(request);
+        MessageResponseDto actual = authenticationController.setPassword(request);
 
-        assertEquals(expected, response);
+        assertNotNull(actual);
+        assertEquals(expected.message(), actual.message());
         verify(authenticationService).setPassword(request);
     }
 
     @Test
-    @DisplayName("Should delegate login to AuthenticationService")
-    void shouldDelegateLogin() {
-        LoginRequestDto request = new LoginRequestDto("user@airline.com", "pass");
-        AuthResponseDto expected = new AuthResponseDto("token", "Bearer", UUID.randomUUID().toString(), "user@airline.com", Role.USER);
+    @DisplayName("POST /auth/login - Should delegate and return AuthResponseDto")
+    void loginShouldDelegate() {
+        LoginRequestDto request = new LoginRequestDto("passenger@airline.com", "SecurePass123!");
+        AuthResponseDto expected = new AuthResponseDto("mock.jwt.token", "Bearer", "user-uuid", "passenger@airline.com", Role.USER);
+
         when(authenticationService.login(request)).thenReturn(expected);
 
-        AuthResponseDto response = controller.login(request);
+        AuthResponseDto actual = authenticationController.login(request);
 
-        assertEquals(expected, response);
+        assertNotNull(actual);
+        assertEquals("mock.jwt.token", actual.token());
+        assertEquals("Bearer", actual.tokenType());
+        assertEquals("user-uuid", actual.userId());
+        assertEquals("passenger@airline.com", actual.email());
+        assertEquals(Role.USER, actual.role());
         verify(authenticationService).login(request);
     }
 }
